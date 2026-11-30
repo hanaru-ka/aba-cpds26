@@ -26,10 +26,11 @@ public class AdminMenu {
             System.out.println("=== ADMIN MENU ===");
             System.out.println("1. View Restock Alerts");
             System.out.println("2. Check Stock by Section");
-            System.out.println("3. Add Product");
-            System.out.println("4. Edit Product");
-            System.out.println("5. Remove Product");
-            System.out.println("6. View Sales Summary");
+            System.out.println("3. Search Products");
+            System.out.println("4. Add Product");
+            System.out.println("5. Edit Product");
+            System.out.println("6. Remove Product");
+            System.out.println("7. View Sales Summary");
             System.out.println("0. Logout");
 
             String choice = ask("Choose an option: ");
@@ -45,15 +46,17 @@ public class AdminMenu {
             } else if (choice.equals("2")) {
                 checkStockBySection();
             } else if (choice.equals("3")) {
+                searchProducts();
+            } else if (choice.equals("4")) {
                 addProduct();
                 ConsoleUtil.pause(in);
-            } else if (choice.equals("4")) {
+            } else if (choice.equals("5")) {
                 editProduct();
                 ConsoleUtil.pause(in);
-            } else if (choice.equals("5")) {
+            } else if (choice.equals("6")) {
                 removeProduct();
                 ConsoleUtil.pause(in);
-            } else if (choice.equals("6")) {
+            } else if (choice.equals("7")) {
                 showSalesSummary();
                 ConsoleUtil.pause(in);
             } else {
@@ -137,6 +140,65 @@ public class AdminMenu {
         }
     }
 
+
+    // ---------- Search Products ----------
+
+    /** Keeps prompting for keywords until the admin presses Enter. */
+    private void searchProducts() {
+        while (true) {
+            ConsoleUtil.clear();
+            System.out.println("=== SEARCH PRODUCTS ===");
+            String query = ask("Search (or press Enter to go back): ");
+            if (query == null || query.isEmpty()) {
+                return;
+            }
+
+            ConsoleUtil.clear();
+            System.out.println("=== SEARCH RESULTS FOR \"" + query + "\" ===");
+
+            List<Product> matches = Searcher.linearSearchByKeywords(catalog.getAllProducts(), query);
+            if (matches.isEmpty()) {
+                System.out.println("\nNo products matched your search.");
+            } else {
+                printSearchResults(matches);
+            }
+
+            System.out.println();
+            ConsoleUtil.pause(in);
+        }
+    }
+
+    private void printSearchResults(List<Product> products) {
+        List<Product> sortedProducts = Sorter.mergeSort(
+                products,
+                Comparator.comparing(Product::getProductId)
+        );
+
+        System.out.println(sortedProducts.size() + " product(s) found.\n");
+        System.out.printf("%-10s %-26s %-18s %12s %8s  %s%n",
+                "Product ID", "Product", "Category", "Price", "Stock", "Status");
+        System.out.println("-".repeat(88));
+
+        for (Product product : sortedProducts) {
+            String status;
+
+            if (product.isOutOfStock()) {
+                status = "Out of Stock";
+            } else if (monitor.isLowStock(product)) {
+                status = "Running Low";
+            } else {
+                status = "Available";
+            }
+
+            System.out.printf("%-10s %-26s %-18s %12s %8d  %s%n",
+                    product.getProductId(),
+                    product.getName(),
+                    product.getCategory(),
+                    String.format("PHP %.2f", product.getFinalPrice()),
+                    product.getStock(),
+                    status);
+        }
+    }
 
     // ---------- Sales Summary ----------
 
@@ -247,6 +309,12 @@ public class AdminMenu {
         }
 
         String name = readRequired("Product Name: ");
+
+        if (!confirmNameNotSimilar(name)) {
+            System.out.println("Product addition cancelled.");
+            return;
+        }
+
         double price = readDouble("Price: ", 0);
         int stock = readInt("Stock: ", 0, Integer.MAX_VALUE);
         double discount = readDouble(
@@ -271,23 +339,31 @@ public class AdminMenu {
         printProductList(catalog.getByCategory(category));
     }
 
+    /**
+     * Uses catalog.searchByName (Searcher.binarySearchByName on the name-sorted list) to warn
+     * if an existing product's name matches or starts with the new name. True = OK to continue.
+     */
+    private boolean confirmNameNotSimilar(String name) {
+        Product existing = catalog.searchByName(name);
+        if (existing == null) {
+            return true;
+        }
+
+        System.out.println("A similar product already exists: "
+                + existing.getProductId() + " - " + existing.getName());
+
+        String answer = ask("Add this product anyway? (Y/N): ");
+        return answer != null && answer.equalsIgnoreCase("Y");
+    }
+
     // ---------- Edit Product ----------
 
     private void editProduct() {
         ConsoleUtil.clear();
 
-        System.out.println("=== EDIT PRODUCT BY CATEGORY ===");
-        String category = chooseExistingCategory();
+        System.out.println("=== EDIT PRODUCT ===");
+        Product product = chooseProductToManage();
 
-        if (category == null) {
-            return;
-        }
-
-        List<Product> products = catalog.getByCategory(category);
-        System.out.println("\n=== " + category.toUpperCase() + " ===");
-        printProductList(products);
-
-        Product product = chooseProductFromCategory(products);
         if (product == null) {
             return;
         }
@@ -352,21 +428,14 @@ public class AdminMenu {
     private void removeProduct() {
         ConsoleUtil.clear();
 
-        System.out.println("=== REMOVE PRODUCT BY CATEGORY ===");
-        String category = chooseExistingCategory();
+        System.out.println("=== REMOVE PRODUCT ===");
+        Product product = chooseProductToManage();
 
-        if (category == null) {
-            return;
-        }
-
-        List<Product> products = catalog.getByCategory(category);
-        System.out.println("\n=== " + category.toUpperCase() + " ===");
-        printProductList(products);
-
-        Product product = chooseProductFromCategory(products);
         if (product == null) {
             return;
         }
+
+        String category = product.getCategory();
 
         System.out.println("\nProduct to be removed:");
         displayProduct(product);
@@ -386,6 +455,47 @@ public class AdminMenu {
     }
 
     // ---------- Category and Product Selection ----------
+
+    /** Lets the admin find a product by browsing a category or by keyword search. Null if cancelled. */
+    private Product chooseProductToManage() {
+        System.out.println("1. Browse by category");
+        System.out.println("2. Search by keyword");
+        System.out.println("0. Cancel");
+
+        int method = readInt("Choose how to find the product: ", 0, 2);
+        if (method == 0) {
+            return null;
+        }
+
+        List<Product> products;
+
+        if (method == 1) {
+            String category = chooseExistingCategory();
+            if (category == null) {
+                return null;
+            }
+
+            products = catalog.getByCategory(category);
+            System.out.println("\n=== " + category.toUpperCase() + " ===");
+            printProductList(products);
+        } else {
+            String query = ask("Search keyword(s) (or press Enter to cancel): ");
+            if (query == null || query.isEmpty()) {
+                return null;
+            }
+
+            products = Searcher.linearSearchByKeywords(catalog.getAllProducts(), query);
+            System.out.println("\n=== SEARCH RESULTS FOR \"" + query + "\" ===");
+
+            if (products.isEmpty()) {
+                System.out.println("No products matched your search.");
+                return null;
+            }
+            printSearchResults(products);
+        }
+
+        return chooseProductFromList(products);
+    }
 
     private String chooseCategoryForNewProduct() {
         List<String> categories = getCategories();
@@ -459,9 +569,9 @@ public class AdminMenu {
         return currentCategory;
     }
 
-    private Product chooseProductFromCategory(List<Product> products) {
+    private Product chooseProductFromList(List<Product> products) {
         if (products.isEmpty()) {
-            System.out.println("No products in this category.");
+            System.out.println("No products to choose from.");
             return null;
         }
 
@@ -476,7 +586,7 @@ public class AdminMenu {
             }
         }
 
-        System.out.println("Product not found in the selected category.");
+        System.out.println("Product ID not found in the list above.");
         return null;
     }
 
@@ -561,7 +671,6 @@ public class AdminMenu {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                // Ask again.
             }
 
             System.out.println("Please enter a valid number.");
@@ -583,7 +692,6 @@ public class AdminMenu {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                // Ask again.
             }
 
             System.out.println("Please enter a valid number.");
@@ -627,7 +735,6 @@ public class AdminMenu {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                // Ask again.
             }
 
             System.out.println("Please enter a valid amount.");
@@ -651,7 +758,6 @@ public class AdminMenu {
                     return value;
                 }
             } catch (NumberFormatException e) {
-                // Ask again.
             }
 
             System.out.println("Please enter a valid amount.");
