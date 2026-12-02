@@ -226,6 +226,7 @@ public class CustomerMenu {
             System.out.println("2. Edit quantity");
             System.out.println("3. Remove item");
             System.out.println("4. Search products");
+            System.out.println("5. Checkout");
             System.out.println("0. Back");
 
             String choice = ask("Choose an option: ");
@@ -242,6 +243,10 @@ public class CustomerMenu {
                 ConsoleUtil.pause(in);
             } else if (choice.equals("4")) {
                 searchProducts();
+            } else if (choice.equals("5")) {
+                checkout();
+                ConsoleUtil.pause(in);
+                return;
             } else {
                 System.out.println("Invalid option.");
                 ConsoleUtil.pause(in);
