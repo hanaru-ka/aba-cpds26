@@ -1,28 +1,48 @@
 This is ABA-Mart! A simple java-based implementation of an Online Grocery Mart.
 
-This is a simple guide in accessing this program:
+This is a simple guide in accessing this program;
 
-Setting up and starting the program
+Setting up and starting the program:
 - Install a Java Development Kit (version 11 or higher), or open your preferred IDE (IntelliJ is recommended).
-- For IntelliJ, put all the classes in the src folder. For running it with a Java Development Kit, put all the .java files in one folder. Create a data folder in it containing accounts.csv, products.csv, and orders.csv in the same directory where the folder with all the .java files are.
-- Open a terminal in that folder, compile with javac *.java, and start the program with java Main. On Windows, if you start it from an IDE run window, it reopens in its own Command Prompt window.
+- For IntelliJ, put all the classes in the src folder. For running it with a Java Development Kit,
+  put all the .java files in one folder. Create a data folder in it containing accounts.csv, products.csv,
+  and orders.csv in the same directory where the folder with all the .java files are.
+- Open a terminal in that folder, compile with javac *.java, and start the program with java Main.
+  On Windows, if you start it from an IDE run window, it reopens in its own Command Prompt window.
 
-As a customer
-1. On the start screen, choose 2 to register (username without spaces or commas, then a password and its confirmation), or choose 1 to log in. The supplied customer account is customer1 with password password123.
-2. To look at products, choose 1 Browse by category, type the category number, and read the table. Press Enter to return. To view all products, choose 2 View All Products, type in your preferred product sorting, and read the table. Press Enter to return.
-3. To find a product by keyword, choose 3 Search products and type one or more words, for example canned tuna. To add a result to your cart, type its Product ID and a quantity; press Enter to skip. Press Enter on an empty search to go back.
-4. To manage your cart, choose 4 My cart. Choose 1 to add an item (pick a category, then type the Product ID and quantity), 2 to change a quantity, 3 to remove an item, 4 to search, 5 to check out directly from the cart, and 0 to go back. 
-5. To pay, choose 5 Checkout, pick Card, E-wallet, or Cash, and enter the details: card number, expiry as MM/YY, and CVV; or the provider and a mobile number in the form 09XXXXXXXXX. Cash needs nothing. The receipt is shown and saved in the receipts folder.
-6. To review your orders, choose 6 Order history. To buy the same items again, choose 6 Reorder and type an order ID, then check your cart.
+As a customer:
+1. On the start screen, choose 2 to register (username without spaces or commas, then a password and its
+   confirmation), or choose 1 to log in. The supplied customer account is customer1 with password password123.
+2. To look at products, choose 1 Browse by category, type the category number, and read the table.
+   Press Enter to return. To view all products, choose 2 View All Products, type in your preferred product sorting,
+   and read the table. Press Enter to return.
+3. To find a product by keyword, choose 3 Search products and type one or more words, for example canned tuna.
+   To add a result to your cart, type its Product ID and a quantity; press Enter to skip. Press Enter on
+   an empty search to go back.
+4. To manage your cart, choose 4 My cart. Choose 1 to add an item (pick a category, then type the Product ID and
+   quantity), 2 to change a quantity, 3 to remove an item, 4 to search, 5 to check out directly from the cart,
+   and 0 to go back.
+5. To pay, choose 5 Checkout, pick Card, E-wallet, or Cash, and enter the details: card number, expiry as MM/YY,
+   and CVV; or the provider and a mobile number in the form 09XXXXXXXXX. Cash needs nothing. The receipt is shown
+   and saved in the receipts folder.
+6. To review your orders, choose 6 Order history. To buy the same items again, choose 6 Reorder and type an
+   order ID, then check your cart.
 7. Choose 0 Logout when you are finished.
 
-As an administrator
+As an administrator:
 1. Log in from the start screen with the administrator account (admin with password admin123 in the supplied data).
-2. Choose 1 View Restock Alerts to see products that are out of stock or have 10 units or fewer, grouped by category.
-3. Choose 2 Check Stock by Section, pick a category to see its stock, and keep picking categories; choose 0 to return to the administrator menu. To view all products, choose 3 View All Products, type in your preferred product sorting, and read the table. Press Enter to return.
+2. Choose 1 View Restock Alerts to see products that are out of stock or have 10 units or fewer,
+   grouped by category.
+3. Choose 2 Check Stock by Section, pick a category to see its stock, and keep picking categories;
+   choose 0 to return to the administrator menu. To view all products, choose 3 View All Products,
+   type in your preferred product sorting, and read the table. Press Enter to return.
 4. Choose 4 Search Products and type keywords to search every category.
-5. Choose 5 Add Product: pick or create a category, then enter the Product ID, name, price, stock, discount percentage, and special offer (type None for no offer). If a similar name exists, answer Y to add anyway or N to cancel.
-6. Choose 6 Edit Product or 7 Remove Product: pick 1 to find the product by category or 2 to find it by keyword, then type its Product ID. When editing, press Enter to keep a value. When removing, confirm with Y.
-7. Choose 8 View Sales Summary to see the number of orders, revenue, items sold, sales by category, and orders per payment method.
+5. Choose 5 Add Product: pick or create a category, then enter the Product ID, name, price, stock,
+   discount percentage, and special offer (type None for no offer). If a similar name exists, answer
+   Y to add anyway or N to cancel.
+6. Choose 6 Edit Product or 7 Remove Product: pick 1 to find the product by category or 2 to find it by keyword,
+   then type its Product ID. When editing, press Enter to keep a value. When removing, confirm with Y.
+7. Choose 8 View Sales Summary to see the number of orders, revenue, items sold, sales by category, and orders
+   per payment method.
 8. Choose 0 Logout. Product changes are saved to products.csv when you log out or exit.
 
