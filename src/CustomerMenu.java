@@ -33,11 +33,12 @@ public class CustomerMenu {
             ConsoleUtil.clear();
             System.out.println("=== Customer Menu (" + user.getUsername() + ") ===");
             System.out.println("1. Browse by category");
-            System.out.println("2. Search products");
-            System.out.println("3. My cart");
-            System.out.println("4. Checkout");
-            System.out.println("5. Order history");
-            System.out.println("6. Reorder");
+            System.out.println("2. View all products");
+            System.out.println("3. Search products");
+            System.out.println("4. My cart");
+            System.out.println("5. Checkout");
+            System.out.println("6. Order history");
+            System.out.println("7. Reorder");
             System.out.println("0. Logout");
             String choice = ask("Choose an option: ");
             if (choice == null || choice.equals("0")) return;
@@ -46,21 +47,24 @@ public class CustomerMenu {
                 ConsoleUtil.pause(in);
             }
             else if (choice.equals("2")) {
-                searchProducts();
+                viewAllProducts();
             }
             else if (choice.equals("3")) {
+                searchProducts();
+            }
+            else if (choice.equals("4")) {
                 manageCart();
                 ConsoleUtil.pause(in);
             }
-            else if (choice.equals("4")) {
+            else if (choice.equals("5")) {
                 checkout();
                 ConsoleUtil.pause(in);
             }
-            else if (choice.equals("5")) {
+            else if (choice.equals("6")) {
                 viewOrderHistory();
                 ConsoleUtil.pause(in);
             }
-            else if (choice.equals("6")) {
+            else if (choice.equals("7")) {
                 reorder();
                 ConsoleUtil.pause(in);
             }
@@ -157,6 +161,76 @@ public class CustomerMenu {
                     product.getProductId(), product.getName(),
                     String.format("PHP %.2f", product.getFinalPrice()),
                     product.getStock(), status);
+        }
+    }
+
+    // ---------- View All Products ----------
+
+    /** Shows every product in one table, with 2 sorting options */
+    private void viewAllProducts() {
+        while (true) {
+            ConsoleUtil.clear();
+            System.out.println("=== ALL PRODUCTS ===");
+            System.out.println("Sort by:");
+            System.out.println("1. Product ID");
+            System.out.println("2. Name (A-Z)");
+            System.out.println("0. Back to Customer Menu");
+
+            String choice = ask("Choose an option: ");
+            if (choice == null || choice.equals("0")) return;
+
+            Comparator<Product> comparator;
+            String label;
+
+            if (choice.equals("1")) {
+                comparator = Comparator.comparing(Product::getProductId);
+                label = "Product ID";
+            } else if (choice.equals("2")) {
+                comparator = Comparator.comparing(p -> p.getName().toLowerCase());
+                label = "Name (A-Z)";
+            } else {
+                System.out.println("Invalid option. Please enter a number from 0 to 5.");
+                ConsoleUtil.pause(in);
+                continue;
+            }
+
+            List<Product> sorted = Sorter.mergeSort(catalog.getAllProducts(), comparator);
+
+            ConsoleUtil.clear();
+            System.out.println("=== ALL PRODUCTS, SORTED BY " + label.toUpperCase() + " ===");
+            printAllProducts(sorted);
+            System.out.println();
+            ConsoleUtil.pause(in);
+            // Loop back to the sort menu.
+        }
+    }
+
+    /** Prints products in the order given (no re-sorting), with a Category column. */
+    private void printAllProducts(List<Product> products) {
+        if (products.isEmpty()) {
+            System.out.println("No products available.");
+            return;
+        }
+
+        System.out.println(products.size() + " product(s).\n");
+        System.out.printf("%-10s %-26s %-18s %12s %8s  %s%n",
+                "Product ID", "Product", "Category", "Price", "Stock", "Status");
+        System.out.println("-".repeat(88));
+
+        for (Product p : products) {
+            String status;
+            if (p.isOutOfStock()) {
+                status = "Out of Stock";
+            } else if (monitor.isLowStock(p)) {
+                status = "Running Low";
+            } else {
+                status = "Available";
+            }
+
+            System.out.printf("%-10s %-26s %-18s %12s %8d  %s%n",
+                    p.getProductId(), p.getName(), p.getCategory(),
+                    String.format("PHP %.2f", p.getFinalPrice()),
+                    p.getStock(), status);
         }
     }
 
@@ -534,5 +608,4 @@ public class CustomerMenu {
         System.out.println("Added " + added + " item(s) to your cart"
                 + (skipped > 0 ? "; skipped " + skipped + " item(s) no longer available." : "."));
     }
-
 }
